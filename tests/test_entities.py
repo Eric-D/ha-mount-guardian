@@ -212,6 +212,22 @@ class TestThePlatformsStayThin:
         for name in ("sensor", "binary_sensor", "button"):
             assert "from .entities import" in self._source(name), name
 
+    def test_the_entity_platforms_set_up_in_a_coroutine(self):
+        """Home Assistant attend ce que renvoie `async_setup_entry`. Écrite en
+        `def`, elle ajoute bien ses entités puis renvoie `None` : `await` lève,
+        et la plateforme est déclarée en échec à chaque démarrage. La 1.0.0 est
+        partie ainsi, CI verte — `import-check` importe les modules, il
+        n'exécute pas leur setup."""
+        import ast
+
+        for name in ("sensor", "binary_sensor", "button"):
+            setup = next(
+                node
+                for node in ast.parse(self._source(name)).body
+                if getattr(node, "name", None) == "async_setup_entry"
+            )
+            assert isinstance(setup, ast.AsyncFunctionDef), name
+
     def test_the_websocket_only_forwards(self):
         """Il pousse `to_wire` tel quel. Composer un payload différent du
         capteur ferait diverger les deux chemins que la carte lit, et le repli

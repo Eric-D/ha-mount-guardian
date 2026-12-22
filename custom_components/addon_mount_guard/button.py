@@ -5,7 +5,7 @@ Enveloppe mince : voir la docstring de `sensor.py` pour la raison.
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -45,8 +45,7 @@ class RepairButton(CoordinatorEntity, ButtonEntity):
         await source.async_repair_now(self._mount)
 
 
-@callback
-def async_setup_entry(
+async def async_setup_entry(
     hass: HomeAssistant,
     entry: MountGuardConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,

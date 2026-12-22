@@ -56,6 +56,12 @@ Non importables sous les mocks, donc **sans aucune logique** :
 | `config_flow.py` | dérive de `ConfigFlow` — une base, donc muet et vert |
 | `websocket_api.py` | `@websocket_api.websocket_command` remplace la fonction décorée |
 
+**`async_setup_entry` d'une plateforme est toujours une coroutine.** Écrite en
+`def` avec `@callback`, elle ajoute ses entités puis renvoie `None`, que Home
+Assistant attend : la plateforme est déclarée en échec alors que tout s'affiche.
+La 1.0.0 est partie ainsi, CI verte, et seul le journal d'une vraie installation
+l'a montré. `test_the_entity_platforms_set_up_in_a_coroutine` le verrouille.
+
 Tout le reste porte la logique et **doit rester importable** :
 `const`, `models`, `mount_table`, `machine`, `supervisor_api`, `reachability`,
 `fileops`, `repair`, `coordinator`, `entities`, et `__init__` lui-même.
