@@ -93,7 +93,10 @@ def world(tmp_path, monkeypatch):
 
     real = fileops.is_mounted
     monkeypatch.setattr(fileops, "is_mounted", lambda p, _x=None: real(Path(p), proc))
-    monkeypatch.setattr(mod.dt_util, "utcnow", lambda: T0)
+    # Le nom entier, pas un attribut du mock : depuis pytest 9.2, `monkeypatch`
+    # supprime l'attribut en sortie de test, et un MagicMock refuse ensuite de le
+    # recréer — le premier test passerait, tous les suivants tomberaient.
+    monkeypatch.setattr(mod, "dt_util", SimpleNamespace(utcnow=lambda: T0))
     monkeypatch.setattr(mod, "async_is_reachable", _reachable(False))
 
     OPTIONS["frigate"]["usage"] = "media"

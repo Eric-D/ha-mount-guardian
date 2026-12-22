@@ -9,7 +9,10 @@
 # Home Assistant en est absent volontairement : tests/conftest.py le simule, les
 # tests ne portant que sur la logique pure. Le job « import-check » de la CI
 # l'installe, lui, pour de vrai.
-pytest>=8.0.0
+# Épinglé pour la même raison que ruff ci-dessous : pytest 9.2.0 a changé la
+# façon dont `monkeypatch` restaure un attribut, et la CI est restée rouge chaque
+# jour à partir du 28 octobre 2026 sans qu'une ligne d'ici ait bougé.
+pytest~=9.2.0
 # Épinglé, contrairement à Home Assistant dans le job import-check : là, un
 # échec signifie que l'amont a cassé l'intégration, c'est le signal recherché.
 # Ici il signifierait que l'amont a une nouvelle opinion sur le style — du bruit
@@ -18,7 +21,7 @@ ruff~=0.16.0
 # La séquence de réparation et le coordinator sont des coroutines. Sans ce
 # greffon, pytest les collecte, ne les attend jamais, et les affiche en vert
 # sans avoir exécuté une seule assertion.
-pytest-asyncio>=0.24
+pytest-asyncio~=1.5.0
 
 # Lu par test_translations.py, qui vérifie que services.yaml décrit bien les
 # services réellement enregistrés. Pas une dépendance de l'intégration : Home
