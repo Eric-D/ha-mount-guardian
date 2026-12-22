@@ -1,6 +1,7 @@
 {
   "domain": "addon_mount_guard",
   "name": "Add-on Mount Guard",
+  "categories": ["computers_network.nas_servers", "computers_network.monitoring"],
   "codeowners": ["@Eric-D"],
   "config_flow": true,
   "dependencies": ["frontend", "hassio", "http", "persistent_notification"],
