@@ -827,11 +827,23 @@ mais le dépouillement de types de Node ne sait pas la suivre.
 dépouillement de types de Node refuse. Ne pas y perdre de temps sans changer
 d'outillage.
 
-`npm run lint` côté TypeScript — **oxlint**, pas ESLint, qui a son propre parser
-et aucune dépendance de pair sur TypeScript. Il tourne sur son ruleset
-`correctness` par défaut, zéro constat. Ne pas élargir à `suspicious` ou
-`pedantic` sans réfléchir : `no-underscore-dangle` y produit une trentaine de
-faux positifs sur la convention `_private` des cartes Lovelace.
+`npm run lint` côté TypeScript — **oxlint**, pas ESLint, qui a son propre
+parser et aucune dépendance de pair sur TypeScript. Les règles qui ont besoin
+des types — une promesse oubliée, un objet affiché en `[object Object]` —
+viennent d'`oxlint-tsgolint`. Même configuration que ha-mediatheque-veauche,
+dans `frontend/.oxlintrc.json` :
+
+- **`denyWarnings` est ce qui fait échouer la CI. Ne pas le retirer.** oxlint
+  classe ses constats en avertissements et sort en 0 : jusqu'en décembre 2026,
+  l'étape Lint était verte quoi qu'on écrive ;
+- `no-floating-promises` ignore `test` et `describe` de `node:test`, qui
+  renvoient une promesse que le runner suit lui-même ;
+- `unbound-method` est coupée : Lit appelle `@evenement=${this._methode}` avec
+  le bon `this`, la règle ne peut pas le savoir.
+
+Le reste est le ruleset `correctness` par défaut, zéro constat. Ne pas élargir
+à `suspicious` ou `pedantic` sans réfléchir : `no-underscore-dangle` y produit
+une trentaine de faux positifs sur la convention `_private` des cartes Lovelace.
 
 ---
 

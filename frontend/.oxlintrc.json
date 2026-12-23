@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "typeAware": true,
+    // Sans ça, oxlint sort en 0 sur ses avertissements : la CI ne pouvait pas échouer.
+    "denyWarnings": true
+  },
+  "rules": {
+    // test() et describe() de Node renvoient une promesse que le runner suit lui-même.
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          { "from": "package", "name": ["describe", "test"], "package": "node:test" }
+        ]
+      }
+    ],
+    // Lit appelle les gestionnaires `@evenement=${this._methode}` avec le bon `this`.
+    "typescript/unbound-method": "off"
+  }
+}
