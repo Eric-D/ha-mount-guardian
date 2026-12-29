@@ -1,0 +1,61 @@
+# Lu chaque jour par la tâche Sidecar « Dépendances HACS » (scripts/dependabot.py de
+# ha-hacs) : elle fusionne seule les PR mineures ou correctives dont la CI est verte.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    # Une version piégée est en général retirée en quelques jours.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      # À part : ces paquets peuvent changer le bundle commité, que Dependabot ne
+      # reconstruit pas. La CI est alors rouge et la PR attend une reconstruction.
+      carte:
+        patterns: [esbuild, lit, vite]
+        update-types: [minor, patch]
+      outils:
+        patterns: ["*"]
+        exclude-patterns: [esbuild, lit, vite]
+        update-types: [minor, patch]
+    ignore:
+      # Suit la version de Node de la CI, pas la dernière.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: pip
+    directory: /
+    # Ne pas relever un plancher (`>=`) qui accepte déjà la nouvelle version.
+    versioning-strategy: increase-if-necessary
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      # Épinglés exprès, voir requirements_test.txt.
+      - dependency-name: ruff
+      - dependency-name: mypy
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    commit-message:
+      prefix: chore
+      include: scope
